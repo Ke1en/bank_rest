@@ -22,10 +22,10 @@ public class Card {
     @Column(name = "card_number_encrypted", nullable = false, columnDefinition = "TEXT")
     private String cardNumberEncrypted;
 
-    @Column(name = "card_number_masked", nullable = false, length = 16)
+    @Column(name = "card_number_masked", nullable = false, length = 25)
     private String cardNumberMasked;
 
-    @Column(name = "holder_name", nullable = false, length = 150)
+    @Column(name = "card_holder_name", nullable = false, length = 150)
     private String cardHolderName;
 
     @Column(name = "expiration_date", nullable = false)
@@ -50,5 +50,112 @@ public class Card {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public Card() {
+    }
+
+    @PrePersist
+    public void prePersist() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public String getCardNumberEncrypted() {
+        return cardNumberEncrypted;
+    }
+
+    public void setCardNumberEncrypted(String cardNumberEncrypted) {
+        this.cardNumberEncrypted = cardNumberEncrypted;
+    }
+
+    public String getCardNumberMasked() {
+        return cardNumberMasked;
+    }
+
+    public void setCardNumberMasked(String cardNumberMasked) {
+        this.cardNumberMasked = cardNumberMasked;
+    }
+
+    public String getCardHolderName() {
+        return cardHolderName;
+    }
+
+    public void setCardHolderName(String cardHolderName) {
+        this.cardHolderName = cardHolderName;
+    }
+
+    public LocalDate getExpirationDate() {
+        return expirationDate;
+    }
+
+    public void setExpirationDate(LocalDate expirationDate) {
+        this.expirationDate = expirationDate;
+    }
+
+    public CardStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CardStatus status) {
+        this.status = status;
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public void setBalance(BigDecimal balance) {
+        this.balance = balance;
+    }
+
+    public CurrencyType getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(CurrencyType currency) {
+        this.currency = currency;
+    }
+
+    public boolean isBlockRequested() {
+        return blockRequested;
+    }
+
+    public void setBlockRequested(boolean blockRequested) {
+        this.blockRequested = blockRequested;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
 
 }
