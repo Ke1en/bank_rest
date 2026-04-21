@@ -8,7 +8,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "transfers")
-public class Transfers {
+public class Transfer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
