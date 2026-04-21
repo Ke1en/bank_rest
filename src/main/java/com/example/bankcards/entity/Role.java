@@ -12,7 +12,7 @@ public class Role {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, unique = true, length = 100)
     private RoleName name;
 
