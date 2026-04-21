@@ -22,11 +22,11 @@ public class Card {
     @Column(name = "card_number_encrypted", nullable = false, columnDefinition = "TEXT")
     private String cardNumberEncrypted;
 
-    @Column(name = "card_number_masked", nullable = false, length = 25)
+    @Column(name = "card_number_masked", nullable = false, length = 16)
     private String cardNumberMasked;
 
     @Column(name = "holder_name", nullable = false, length = 150)
-    private String holderName;
+    private String cardHolderName;
 
     @Column(name = "expiration_date", nullable = false)
     private LocalDate expirationDate;
