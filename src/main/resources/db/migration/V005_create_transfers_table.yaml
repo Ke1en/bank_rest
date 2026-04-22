@@ -1,0 +1,82 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-transfers-table
+      author: Dmitry
+      changes:
+        - createTable:
+            tableName: transfers
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: from_card_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: to_card_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: NUMERIC(19,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: processed_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: transfers
+            baseColumnNames: from_card_id
+            referencedTableName: cards
+            referencedColumnNames: id
+            constraintName: fk_transfers_from_card
+
+        - addForeignKeyConstraint:
+            baseTableName: transfers
+            baseColumnNames: to_card_id
+            referencedTableName: cards
+            referencedColumnNames: id
+            constraintName: fk_transfers_to_card
+
+        - sql:
+            sql: ALTER TABLE transfers ADD CONSTRAINT chk_transfers_amount CHECK (amount > 0);
+
+        - sql:
+            sql: ALTER TABLE transfers ADD CONSTRAINT chk_transfers_status CHECK (status IN ('SUCCESS', 'FAILED'));
+
+        - sql:
+            sql: ALTER TABLE transfers ADD CONSTRAINT chk_transfers_cards_different CHECK (from_card_id <> to_card_id);
+
+        - createIndex:
+            tableName: transfers
+            indexName: idx_transfers_from_card_id
+            columns:
+              - column:
+                  name: from_card_id
+
+        - createIndex:
+            tableName: transfers
+            indexName: idx_transfers_to_card_id
+            columns:
+              - column:
+                  name: to_card_id
