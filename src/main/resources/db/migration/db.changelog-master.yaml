@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - include:
+      file: db/migration/V000_enable_pgcrypto.yaml
+  - include:
+      file: db/migration/V001_create_roles_table.yaml
+  - include:
+      file: db/migration/V002_create_users_table.yaml
+  - include:
+      file: db/migration/V003_create_user_roles_table.yaml
+  - include:
+      file: db/migration/V004_create_cards_table.yaml
+  - include:
+      file: db/migration/V005_create_transfers_table.yaml
+  - include:
+      file: db/migration/V006_insert_base_roles.yaml
