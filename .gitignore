@@ -1,0 +1,14 @@
+target/
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Optional local overrides
+application-local.yml
+application-*.local.yml
