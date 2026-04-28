@@ -4,32 +4,32 @@ info:
   description: API for bank cards management
   version: "1.0"
 servers:
-  - url: http://localhost:8080
-    description: Generated server url
+- url: http://localhost:8080
+  description: Generated server url
 paths:
   /users:
     get:
       tags:
-        - user-controller
+      - user-controller
       summary: Получить список пользователей
       description: Возвращает список всех пользователей с пагинацией. Доступно только
         администратору
       operationId: getAllUsers
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 10
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
       responses:
         "200":
           description: OK
@@ -38,10 +38,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/PageUserResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
     post:
       tags:
-        - user-controller
+      - user-controller
       summary: Создать пользователя
       description: Создает нового пользователя с ролью USER. Доступно только администратору
       operationId: createUser
@@ -52,36 +52,48 @@ paths:
               $ref: "#/components/schemas/CreateUserRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: User created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Invalid request
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "403":
+          description: Access denied
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/UserResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /transfers:
     get:
       tags:
-        - transfer-controller
+      - transfer-controller
       summary: История своих переводов
       description: Возвращает историю всех переводов текущего пользователя с пагинацией
       operationId: getMyTransfers
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 10
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
       responses:
         "200":
           description: OK
@@ -90,10 +102,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/PageTransferResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
     post:
       tags:
-        - transfer-controller
+      - transfer-controller
       summary: Перевод между своими картами
       description: Выполняет перевод средств между двумя картами текущего пользователя
       operationId: transferBetweenOwnCards
@@ -104,36 +116,54 @@ paths:
               $ref: "#/components/schemas/TransferRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Transfer completed
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+        "400":
+          description: Transfer cannot be processed
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+        "403":
+          description: Access denied
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+        "404":
+          description: Card not found
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/TransferResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards:
     get:
       tags:
-        - card-controller
+      - card-controller
       summary: Получить все карты
       description: Возвращает список всех карт с пагинацией. Доступно только администратору
       operationId: getAllCards
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 10
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
       responses:
         "200":
           description: OK
@@ -142,10 +172,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/PageCardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
     post:
       tags:
-        - card-controller
+      - card-controller
       summary: Создать карту
       description: Создает новую банковскую карту для указанного пользователя. Доступно
         только администратору
@@ -157,18 +187,36 @@ paths:
               $ref: "#/components/schemas/CreateCardRequest"
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Card created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+        "400":
+          description: Invalid request
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+        "403":
+          description: Access denied
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+        "404":
+          description: User not found
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/CardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /auth/login:
     post:
       tags:
-        - auth-controller
+      - auth-controller
       summary: Вход в систему
       description: Аутентифицирует пользователя и возвращает JWT-токен для дальнейшей
         работы с защищенными endpoint'ами
@@ -189,17 +237,17 @@ paths:
   /users/{userId}/enabled:
     patch:
       tags:
-        - user-controller
+      - user-controller
       summary: Изменить статус активности пользователя
       description: Включает или отключает пользователя. Доступно только администратору
       operationId: updateUserEnabled
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -214,22 +262,22 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/{cardId}/status:
     patch:
       tags:
-        - card-controller
+      - card-controller
       summary: Изменить статус карты
       description: "Изменяет статус карты, например ACTIVE или BLOCKED. Доступно т\
         олько администратору"
       operationId: updateStatus
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -244,21 +292,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/{cardId}/balance:
     patch:
       tags:
-        - card-controller
+      - card-controller
       summary: Изменить баланс карты
       description: Устанавливает новый баланс карты. Доступно только администратору
       operationId: updateBalance
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -273,21 +321,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/me/{cardId}/block-request:
     patch:
       tags:
-        - card-controller
+      - card-controller
       summary: Запросить блокировку карты
       description: Создает запрос на блокировку карты текущего пользователя
       operationId: requestBlock
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -296,22 +344,22 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /users/{userId}:
     get:
       tags:
-        - user-controller
+      - user-controller
       summary: Получить пользователя по id
       description: Возвращает информацию о пользователе по его идентификатору. Доступно
         только администратору
       operationId: getUserById
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -320,53 +368,59 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
     delete:
       tags:
-        - user-controller
+      - user-controller
       summary: Удалить пользователя
       description: Удаляет пользователя по идентификатору. Доступно только администратору
       operationId: deleteUser
       parameters:
-        - name: userId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        "200":
-          description: OK
+        "204":
+          description: User deleted
+        "400":
+          description: User cannot be deleted
+        "403":
+          description: Access denied
+        "404":
+          description: User not found
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /transfers/cards/{cardId}:
     get:
       tags:
-        - transfer-controller
+      - transfer-controller
       summary: История переводов по карте
       description: Возвращает историю переводов по конкретной карте текущего пользователя
       operationId: getMyCardTransfers
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 10
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
       responses:
         "200":
           description: OK
@@ -375,22 +429,22 @@ paths:
               schema:
                 $ref: "#/components/schemas/PageTransferResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/{cardId}:
     get:
       tags:
-        - card-controller
+      - card-controller
       summary: Получить карту по id
       description: Возвращает информацию о карте по идентификатору. Доступно только
         администратору
       operationId: getCardById
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -399,69 +453,73 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
     delete:
       tags:
-        - card-controller
+      - card-controller
       summary: Удалить карту
       description: Удаляет карту по идентификатору. Доступно только администратору
       operationId: deleteCard
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Card deleted
+        "403":
+          description: Access denied
+        "404":
+          description: Card not found
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/me:
     get:
       tags:
-        - card-controller
+      - card-controller
       summary: Получить свои карты
       description: "Возвращает список карт текущего пользователя с пагинацией, сор\
         тировкой и необязательной фильтрацией по статусу"
       operationId: getMyCards
       parameters:
-        - name: page
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 0
-        - name: size
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int32
-            default: 10
-        - name: sortBy
-          in: query
-          required: false
-          schema:
-            type: string
-            default: id
-        - name: direction
-          in: query
-          required: false
-          schema:
-            type: string
-            default: asc
-        - name: status
-          in: query
-          required: false
-          schema:
-            type: string
-            enum:
-              - ACTIVE
-              - BLOCKED
-              - EXPIRED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 10
+      - name: sortBy
+        in: query
+        required: false
+        schema:
+          type: string
+          default: id
+      - name: direction
+        in: query
+        required: false
+        schema:
+          type: string
+          default: asc
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - ACTIVE
+          - BLOCKED
+          - EXPIRED
       responses:
         "200":
           description: OK
@@ -470,21 +528,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/PageCardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/me/{cardId}:
     get:
       tags:
-        - card-controller
+      - card-controller
       summary: Получить свою карту по id
       description: Возвращает информацию о конкретной карте текущего пользователя
       operationId: getMyCard
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -493,21 +551,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
   /cards/me/{cardId}/balance:
     get:
       tags:
-        - card-controller
+      - card-controller
       summary: Получить баланс своей карты
       description: Возвращает баланс конкретной карты текущего пользователя
       operationId: getMyCardBalance
       parameters:
-        - name: cardId
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -516,7 +574,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardBalanceResponse"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
 components:
   schemas:
     CreateUserRequest:
@@ -554,9 +612,9 @@ components:
           maxLength: 100
           minLength: 0
       required:
-        - email
-        - password
-        - username
+      - email
+      - password
+      - username
     UserResponse:
       type: object
       description: DTO ответа с информацией о пользователе
@@ -590,7 +648,7 @@ components:
           type: array
           description: Набор ролей пользователя
           example:
-            - USER
+          - USER
           items:
             type: string
           uniqueItems: true
@@ -618,9 +676,9 @@ components:
           description: Комментарий к переводу
           example: Перевод между своими картами
       required:
-        - amount
-        - fromCardId
-        - toCardId
+      - amount
+      - fromCardId
+      - toCardId
     TransferResponse:
       type: object
       description: DTO ответа с информацией о переводе
@@ -648,8 +706,8 @@ components:
           type: string
           description: Статус перевода
           enum:
-            - SUCCESS
-            - FAILED
+          - SUCCESS
+          - FAILED
           example: SUCCESS
         description:
           type: string
@@ -693,16 +751,16 @@ components:
           type: string
           description: Валюта карты
           enum:
-            - RUB
-            - USD
-            - EUR
+          - RUB
+          - USD
+          - EUR
           example: RUB
       required:
-        - cardHolderName
-        - cardNumber
-        - currency
-        - expirationDate
-        - userId
+      - cardHolderName
+      - cardNumber
+      - currency
+      - expirationDate
+      - userId
     CardResponse:
       type: object
       description: DTO ответа с информацией о банковской карте
@@ -734,9 +792,9 @@ components:
           type: string
           description: Статус карты
           enum:
-            - ACTIVE
-            - BLOCKED
-            - EXPIRED
+          - ACTIVE
+          - BLOCKED
+          - EXPIRED
           example: ACTIVE
         balance:
           type: number
@@ -746,9 +804,9 @@ components:
           type: string
           description: Валюта карты
           enum:
-            - RUB
-            - USD
-            - EUR
+          - RUB
+          - USD
+          - EUR
           example: RUB
         blockRequested:
           type: boolean
@@ -769,8 +827,8 @@ components:
           example: "11111111"
           minLength: 1
       required:
-        - password
-        - username
+      - password
+      - username
     LoginResponse:
       type: object
       description: DTO ответа при успешной аутентификации
@@ -792,7 +850,7 @@ components:
           description: Новый статус активности пользователя
           example: false
       required:
-        - enabled
+      - enabled
     CardStatusUpdateRequest:
       type: object
       description: DTO запроса изменения статуса карты
@@ -801,12 +859,12 @@ components:
           type: string
           description: Новый статус карты
           enum:
-            - ACTIVE
-            - BLOCKED
-            - EXPIRED
+          - ACTIVE
+          - BLOCKED
+          - EXPIRED
           example: BLOCKED
       required:
-        - status
+      - status
     CardBalanceUpdateRequest:
       type: object
       description: DTO запроса изменения баланса карты
@@ -817,16 +875,16 @@ components:
           example: 50000.0
           minimum: 0.00
       required:
-        - balance
+      - balance
     PageUserResponse:
       type: object
       properties:
-        totalPages:
-          type: integer
-          format: int32
         totalElements:
           type: integer
           format: int64
+        totalPages:
+          type: integer
+          format: int32
         size:
           type: integer
           format: int32
@@ -839,9 +897,9 @@ components:
           format: int32
         sort:
           $ref: "#/components/schemas/SortObject"
-        last:
-          type: boolean
         first:
+          type: boolean
+        last:
           type: boolean
         numberOfElements:
           type: integer
@@ -858,14 +916,14 @@ components:
           format: int64
         sort:
           $ref: "#/components/schemas/SortObject"
-        paged:
-          type: boolean
-        pageSize:
-          type: integer
-          format: int32
         pageNumber:
           type: integer
           format: int32
+        pageSize:
+          type: integer
+          format: int32
+        paged:
+          type: boolean
         unpaged:
           type: boolean
     SortObject:
@@ -880,12 +938,12 @@ components:
     PageTransferResponse:
       type: object
       properties:
-        totalPages:
-          type: integer
-          format: int32
         totalElements:
           type: integer
           format: int64
+        totalPages:
+          type: integer
+          format: int32
         size:
           type: integer
           format: int32
@@ -898,9 +956,9 @@ components:
           format: int32
         sort:
           $ref: "#/components/schemas/SortObject"
-        last:
-          type: boolean
         first:
+          type: boolean
+        last:
           type: boolean
         numberOfElements:
           type: integer
@@ -912,12 +970,12 @@ components:
     PageCardResponse:
       type: object
       properties:
-        totalPages:
-          type: integer
-          format: int32
         totalElements:
           type: integer
           format: int64
+        totalPages:
+          type: integer
+          format: int32
         size:
           type: integer
           format: int32
@@ -930,9 +988,9 @@ components:
           format: int32
         sort:
           $ref: "#/components/schemas/SortObject"
-        last:
-          type: boolean
         first:
+          type: boolean
+        last:
           type: boolean
         numberOfElements:
           type: integer
