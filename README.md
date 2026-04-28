@@ -129,7 +129,7 @@ mvnw.cmd spring-boot:run
 ## Swagger и OpenAPI
 
 Документация API доступна по адресам:
-- Swagger UI: [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+- Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
 - OpenAPI JSON: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
 
 Файл спецификации проекта расположен по пути:
