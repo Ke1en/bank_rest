@@ -4,6 +4,8 @@ import com.example.bankcards.dto.TransferRequest;
 import com.example.bankcards.dto.TransferResponse;
 import com.example.bankcards.service.TransferService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,12 @@ public class TransferController {
             summary = "Перевод между своими картами",
             description = "Выполняет перевод средств между двумя картами текущего пользователя"
     )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Transfer completed"),
+            @ApiResponse(responseCode = "400", description = "Transfer cannot be processed"),
+            @ApiResponse(responseCode = "403", description = "Access denied"),
+            @ApiResponse(responseCode = "404", description = "Card not found")
+    })
     @PreAuthorize("hasRole('USER')")
     @PostMapping
     public ResponseEntity<TransferResponse> transferBetweenOwnCards(
