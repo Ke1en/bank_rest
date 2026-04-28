@@ -1,1 +1,962 @@
-# Здесь будет OpenAPI описание всех доступных эндпоинтов и моделей данных.
+openapi: 3.1.0
+info:
+  title: Bank REST API
+  description: API for bank cards management
+  version: "1.0"
+servers:
+  - url: http://localhost:8080
+    description: Generated server url
+paths:
+  /users:
+    get:
+      tags:
+        - user-controller
+      summary: Получить список пользователей
+      description: Возвращает список всех пользователей с пагинацией. Доступно только
+        администратору
+      operationId: getAllUsers
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageUserResponse"
+      security:
+        - bearerAuth: []
+    post:
+      tags:
+        - user-controller
+      summary: Создать пользователя
+      description: Создает нового пользователя с ролью USER. Доступно только администратору
+      operationId: createUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+      security:
+        - bearerAuth: []
+  /transfers:
+    get:
+      tags:
+        - transfer-controller
+      summary: История своих переводов
+      description: Возвращает историю всех переводов текущего пользователя с пагинацией
+      operationId: getMyTransfers
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageTransferResponse"
+      security:
+        - bearerAuth: []
+    post:
+      tags:
+        - transfer-controller
+      summary: Перевод между своими картами
+      description: Выполняет перевод средств между двумя картами текущего пользователя
+      operationId: transferBetweenOwnCards
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
+      security:
+        - bearerAuth: []
+  /cards:
+    get:
+      tags:
+        - card-controller
+      summary: Получить все карты
+      description: Возвращает список всех карт с пагинацией. Доступно только администратору
+      operationId: getAllCards
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageCardResponse"
+      security:
+        - bearerAuth: []
+    post:
+      tags:
+        - card-controller
+      summary: Создать карту
+      description: Создает новую банковскую карту для указанного пользователя. Доступно
+        только администратору
+      operationId: createCard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCardRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+      security:
+        - bearerAuth: []
+  /auth/login:
+    post:
+      tags:
+        - auth-controller
+      summary: Вход в систему
+      description: Аутентифицирует пользователя и возвращает JWT-токен для дальнейшей
+        работы с защищенными endpoint'ами
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+  /users/{userId}/enabled:
+    patch:
+      tags:
+        - user-controller
+      summary: Изменить статус активности пользователя
+      description: Включает или отключает пользователя. Доступно только администратору
+      operationId: updateUserEnabled
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserStatusUpdateRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+      security:
+        - bearerAuth: []
+  /cards/{cardId}/status:
+    patch:
+      tags:
+        - card-controller
+      summary: Изменить статус карты
+      description: "Изменяет статус карты, например ACTIVE или BLOCKED. Доступно т\
+        олько администратору"
+      operationId: updateStatus
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardStatusUpdateRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+      security:
+        - bearerAuth: []
+  /cards/{cardId}/balance:
+    patch:
+      tags:
+        - card-controller
+      summary: Изменить баланс карты
+      description: Устанавливает новый баланс карты. Доступно только администратору
+      operationId: updateBalance
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardBalanceUpdateRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+      security:
+        - bearerAuth: []
+  /cards/me/{cardId}/block-request:
+    patch:
+      tags:
+        - card-controller
+      summary: Запросить блокировку карты
+      description: Создает запрос на блокировку карты текущего пользователя
+      operationId: requestBlock
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+      security:
+        - bearerAuth: []
+  /users/{userId}:
+    get:
+      tags:
+        - user-controller
+      summary: Получить пользователя по id
+      description: Возвращает информацию о пользователе по его идентификатору. Доступно
+        только администратору
+      operationId: getUserById
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+      security:
+        - bearerAuth: []
+    delete:
+      tags:
+        - user-controller
+      summary: Удалить пользователя
+      description: Удаляет пользователя по идентификатору. Доступно только администратору
+      operationId: deleteUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /transfers/cards/{cardId}:
+    get:
+      tags:
+        - transfer-controller
+      summary: История переводов по карте
+      description: Возвращает историю переводов по конкретной карте текущего пользователя
+      operationId: getMyCardTransfers
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageTransferResponse"
+      security:
+        - bearerAuth: []
+  /cards/{cardId}:
+    get:
+      tags:
+        - card-controller
+      summary: Получить карту по id
+      description: Возвращает информацию о карте по идентификатору. Доступно только
+        администратору
+      operationId: getCardById
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+      security:
+        - bearerAuth: []
+    delete:
+      tags:
+        - card-controller
+      summary: Удалить карту
+      description: Удаляет карту по идентификатору. Доступно только администратору
+      operationId: deleteCard
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+      security:
+        - bearerAuth: []
+  /cards/me:
+    get:
+      tags:
+        - card-controller
+      summary: Получить свои карты
+      description: "Возвращает список карт текущего пользователя с пагинацией, сор\
+        тировкой и необязательной фильтрацией по статусу"
+      operationId: getMyCards
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 10
+        - name: sortBy
+          in: query
+          required: false
+          schema:
+            type: string
+            default: id
+        - name: direction
+          in: query
+          required: false
+          schema:
+            type: string
+            default: asc
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - ACTIVE
+              - BLOCKED
+              - EXPIRED
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageCardResponse"
+      security:
+        - bearerAuth: []
+  /cards/me/{cardId}:
+    get:
+      tags:
+        - card-controller
+      summary: Получить свою карту по id
+      description: Возвращает информацию о конкретной карте текущего пользователя
+      operationId: getMyCard
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardResponse"
+      security:
+        - bearerAuth: []
+  /cards/me/{cardId}/balance:
+    get:
+      tags:
+        - card-controller
+      summary: Получить баланс своей карты
+      description: Возвращает баланс конкретной карты текущего пользователя
+      operationId: getMyCardBalance
+      parameters:
+        - name: cardId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CardBalanceResponse"
+      security:
+        - bearerAuth: []
+components:
+  schemas:
+    CreateUserRequest:
+      type: object
+      description: DTO запроса создания пользователя
+      properties:
+        email:
+          type: string
+          description: Email пользователя
+          example: user1@test.com
+          maxLength: 254
+          minLength: 0
+        username:
+          type: string
+          description: Имя пользователя
+          example: user1
+          maxLength: 100
+          minLength: 0
+        password:
+          type: string
+          description: Пароль пользователя
+          example: "12345678"
+          maxLength: 100
+          minLength: 8
+        firstName:
+          type: string
+          description: Имя пользователя
+          example: Ivan
+          maxLength: 100
+          minLength: 0
+        lastName:
+          type: string
+          description: Фамилия пользователя
+          example: Ivanov
+          maxLength: 100
+          minLength: 0
+      required:
+        - email
+        - password
+        - username
+    UserResponse:
+      type: object
+      description: DTO ответа с информацией о пользователе
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор пользователя
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        username:
+          type: string
+          description: Имя пользователя
+          example: user1
+        email:
+          type: string
+          description: Email пользователя
+          example: user1@test.com
+        firstName:
+          type: string
+          description: Имя пользователя
+          example: Ivan
+        lastName:
+          type: string
+          description: Фамилия пользователя
+          example: Ivanov
+        enabled:
+          type: boolean
+          description: Признак активности пользователя
+          example: true
+        roles:
+          type: array
+          description: Набор ролей пользователя
+          example:
+            - USER
+          items:
+            type: string
+          uniqueItems: true
+    TransferRequest:
+      type: object
+      description: DTO запроса перевода между своими картами
+      properties:
+        fromCardId:
+          type: string
+          format: uuid
+          description: Идентификатор карты-источника
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        toCardId:
+          type: string
+          format: uuid
+          description: Идентификатор карты-получателя
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa7
+        amount:
+          type: number
+          description: Сумма перевода
+          example: 500.0
+          minimum: 0.01
+        description:
+          type: string
+          description: Комментарий к переводу
+          example: Перевод между своими картами
+      required:
+        - amount
+        - fromCardId
+        - toCardId
+    TransferResponse:
+      type: object
+      description: DTO ответа с информацией о переводе
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор перевода
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        fromCardId:
+          type: string
+          format: uuid
+          description: Идентификатор карты-источника
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        toCardId:
+          type: string
+          format: uuid
+          description: Идентификатор карты-получателя
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa7
+        amount:
+          type: number
+          description: Сумма перевода
+          example: 500.0
+        status:
+          type: string
+          description: Статус перевода
+          enum:
+            - SUCCESS
+            - FAILED
+          example: SUCCESS
+        description:
+          type: string
+          description: Комментарий к переводу
+          example: Перевод между своими картами
+        createdAt:
+          type: string
+          format: date-time
+          description: Дата и время создания перевода
+          example: 2026-04-26T12:00:00
+        processedAt:
+          type: string
+          format: date-time
+          description: Дата и время обработки перевода
+          example: 2026-04-26T12:00:00
+    CreateCardRequest:
+      type: object
+      description: DTO запроса создания банковской карты
+      properties:
+        userId:
+          type: string
+          format: uuid
+          description: Идентификатор пользователя-владельца карты
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        cardNumber:
+          type: string
+          description: Номер карты
+          example: "1234567812345678"
+          minLength: 1
+        cardHolderName:
+          type: string
+          description: Имя держателя карты
+          example: IVAN IVANOV
+          minLength: 1
+        expirationDate:
+          type: string
+          format: date
+          description: Срок действия карты
+          example: 2030-04-26
+        currency:
+          type: string
+          description: Валюта карты
+          enum:
+            - RUB
+            - USD
+            - EUR
+          example: RUB
+      required:
+        - cardHolderName
+        - cardNumber
+        - currency
+        - expirationDate
+        - userId
+    CardResponse:
+      type: object
+      description: DTO ответа с информацией о банковской карте
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор карты
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        userId:
+          type: string
+          format: uuid
+          description: Идентификатор владельца карты
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        cardNumberMasked:
+          type: string
+          description: Маскированный номер карты
+          example: '**** **** **** 1234'
+        cardHolderName:
+          type: string
+          description: Имя держателя карты
+          example: IVAN IVANOV
+        expirationDate:
+          type: string
+          format: date
+          description: Срок действия карты
+          example: 2028-04-26
+        status:
+          type: string
+          description: Статус карты
+          enum:
+            - ACTIVE
+            - BLOCKED
+            - EXPIRED
+          example: ACTIVE
+        balance:
+          type: number
+          description: Баланс карты
+          example: 12345.67
+        currency:
+          type: string
+          description: Валюта карты
+          enum:
+            - RUB
+            - USD
+            - EUR
+          example: RUB
+        blockRequested:
+          type: boolean
+          description: Признак наличия запроса на блокировку
+          example: false
+    LoginRequest:
+      type: object
+      description: DTO запроса аутентификации пользователя
+      properties:
+        username:
+          type: string
+          description: Имя пользователя
+          example: Admin
+          minLength: 1
+        password:
+          type: string
+          description: Пароль пользователя
+          example: "11111111"
+          minLength: 1
+      required:
+        - password
+        - username
+    LoginResponse:
+      type: object
+      description: DTO ответа при успешной аутентификации
+      properties:
+        token:
+          type: string
+          description: JWT-токен
+          example: eyJhbGciOiJIUzI1NiJ9...
+        tokenType:
+          type: string
+          description: Тип токена
+          example: Bearer
+    UserStatusUpdateRequest:
+      type: object
+      description: DTO запроса изменения статуса активности пользователя
+      properties:
+        enabled:
+          type: boolean
+          description: Новый статус активности пользователя
+          example: false
+      required:
+        - enabled
+    CardStatusUpdateRequest:
+      type: object
+      description: DTO запроса изменения статуса карты
+      properties:
+        status:
+          type: string
+          description: Новый статус карты
+          enum:
+            - ACTIVE
+            - BLOCKED
+            - EXPIRED
+          example: BLOCKED
+      required:
+        - status
+    CardBalanceUpdateRequest:
+      type: object
+      description: DTO запроса изменения баланса карты
+      properties:
+        balance:
+          type: number
+          description: Новый баланс карты
+          example: 50000.0
+          minimum: 0.00
+      required:
+        - balance
+    PageUserResponse:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserResponse"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        last:
+          type: boolean
+        first:
+          type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        empty:
+          type: boolean
+    PageableObject:
+      type: object
+      properties:
+        offset:
+          type: integer
+          format: int64
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        paged:
+          type: boolean
+        pageSize:
+          type: integer
+          format: int32
+        pageNumber:
+          type: integer
+          format: int32
+        unpaged:
+          type: boolean
+    SortObject:
+      type: object
+      properties:
+        empty:
+          type: boolean
+        sorted:
+          type: boolean
+        unsorted:
+          type: boolean
+    PageTransferResponse:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/TransferResponse"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        last:
+          type: boolean
+        first:
+          type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        empty:
+          type: boolean
+    PageCardResponse:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int32
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardResponse"
+        number:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/SortObject"
+        last:
+          type: boolean
+        first:
+          type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
+        pageable:
+          $ref: "#/components/schemas/PageableObject"
+        empty:
+          type: boolean
+    CardBalanceResponse:
+      type: object
+      description: DTO ответа с балансом карты
+      properties:
+        cardId:
+          type: string
+          format: uuid
+          description: Идентификатор карты
+          example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        balance:
+          type: number
+          description: Баланс карты
+          example: 12345.67
+  securitySchemes:
+    bearerAuth:
+      type: http
+      in: header
+      scheme: bearer
+      bearerFormat: JWT
