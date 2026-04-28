@@ -1,6 +1,14 @@
 server:
   port: 8080
 
+app:
+  jwt:
+    secret: my-super-secret-jwt-key-with-at-least-32-characters-12345
+    expiration: 3600000
+
+  card-encryption:
+    secret: 11112222abcd44445555666677778888
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5433/bank_rest
@@ -23,6 +31,10 @@ spring:
   sql:
     init:
       mode: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 
 logging:
   level:
